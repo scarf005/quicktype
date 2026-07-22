@@ -12,6 +12,7 @@ import type { ArrayType, ClassType, EnumType, Type } from "../../Type/index.js";
 import { isNamedType } from "../../Type/TypeUtils.js";
 import type { JavaScriptTypeAnnotations } from "../JavaScript/index.js";
 
+import type { typeScriptOptions } from "./language.js";
 import { TypeScriptFlowBaseRenderer } from "./TypeScriptFlowBaseRenderer.js";
 import { tsFlowTypeAnnotations } from "./utils.js";
 
@@ -20,7 +21,9 @@ import { tsFlowTypeAnnotations } from "./utils.js";
 // array type.
 const maxSpelledOutMinItems = 16;
 
-export class TypeScriptRenderer extends TypeScriptFlowBaseRenderer {
+export class TypeScriptRenderer extends TypeScriptFlowBaseRenderer<
+    typeof typeScriptOptions
+> {
     protected anyType(): string {
         return this._tsFlowOptions.preferUnknown ? "unknown" : "any";
     }
@@ -36,15 +39,38 @@ export class TypeScriptRenderer extends TypeScriptFlowBaseRenderer {
     // it out would enumerate every allowed arity as its own tuple.
     protected sourceForArrayType(arrayType: ArrayType): MultiWord {
         const minItems = minMaxItemsForType(arrayType)?.[0];
+        const itemType = this.sourceFor(arrayType.items);
+
+        if (this._tsFlowOptions.arrayType === "generic") {
+            if (
+                minItems === undefined ||
+                minItems < 1 ||
+                minItems > maxSpelledOutMinItems
+            ) {
+                return singleWord(["Array<", itemType.source, ">"]);
+            }
+
+            const requiredItems = Array.from(
+                { length: minItems },
+                (_, index) => `${index}: ${itemType.source};`,
+            );
+            return singleWord([
+                "Array<",
+                itemType.source,
+                "> & { ",
+                requiredItems.join(" "),
+                " }",
+            ]);
+        }
+
         if (
             minItems === undefined ||
             minItems < 1 ||
             minItems > maxSpelledOutMinItems
         ) {
-            return super.sourceForArrayType(arrayType);
+            return singleWord([parenIfNeeded(itemType), "[]"]);
         }
 
-        const itemType = this.sourceFor(arrayType.items);
         const source: Sourcelike[] = ["["];
         for (let i = 0; i < minItems; i++) {
             source.push(itemType.source, ", ");

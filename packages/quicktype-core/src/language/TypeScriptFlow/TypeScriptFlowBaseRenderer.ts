@@ -28,11 +28,13 @@ import {
 import type { tsFlowOptions } from "./language.js";
 import { quotePropertyName } from "./utils.js";
 
-export abstract class TypeScriptFlowBaseRenderer extends JavaScriptRenderer {
+export abstract class TypeScriptFlowBaseRenderer<
+    Options extends typeof tsFlowOptions = typeof tsFlowOptions,
+> extends JavaScriptRenderer {
     public constructor(
         targetLanguage: TargetLanguage,
         renderContext: RenderContext,
-        protected readonly _tsFlowOptions: OptionValues<typeof tsFlowOptions>,
+        protected readonly _tsFlowOptions: OptionValues<Options>,
     ) {
         super(targetLanguage, renderContext, _tsFlowOptions);
     }

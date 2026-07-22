@@ -1116,6 +1116,7 @@ export const TypeScriptLanguage: Language = {
         // enum code path covered.
         { "prefer-unions": "false" },
         { "prefer-unknown": "false" },
+        { "array-type": "generic" },
     ],
     sourceFiles: ["src/language/TypeScript/index.ts"],
 };

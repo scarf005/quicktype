@@ -1,5 +1,9 @@
 import type { RenderContext } from "../../Renderer.js";
-import { BooleanOption, getOptionValues } from "../../RendererOptions/index.js";
+import {
+    BooleanOption,
+    EnumOption,
+    getOptionValues,
+} from "../../RendererOptions/index.js";
 import {
     JS_SAFE_INTEGER_RANGE,
     type IntegerRange,
@@ -52,6 +56,16 @@ export const tsFlowOptions = {
     ),
 };
 
+export const typeScriptOptions = {
+    ...tsFlowOptions,
+    arrayType: new EnumOption(
+        "array-type",
+        "Use T[] or Array<T>",
+        { array: "array", generic: "generic" } as const,
+        "array",
+    ),
+};
+
 export const typeScriptLanguageConfig = {
     displayName: "TypeScript",
     names: ["typescript", "ts", "tsx"],
@@ -69,8 +83,8 @@ export class TypeScriptTargetLanguage extends TargetLanguage<
         super(typeScriptLanguageConfig);
     }
 
-    public getOptions(): typeof tsFlowOptions {
-        return tsFlowOptions;
+    public getOptions(): typeof typeScriptOptions {
+        return typeScriptOptions;
     }
 
     public get stringTypeMapping(): StringTypeMapping {
@@ -97,7 +111,7 @@ export class TypeScriptTargetLanguage extends TargetLanguage<
         return new TypeScriptRenderer(
             this,
             renderContext,
-            getOptionValues(tsFlowOptions, untypedOptionValues),
+            getOptionValues(typeScriptOptions, untypedOptionValues),
         );
     }
 }
